@@ -9,6 +9,7 @@ import { trainingPrograms, trainingFaqs } from './trainingData.js';
 import { careersJobs } from './careersData.js';
 import { caseStudies } from './caseStudiesData.js';
 import { blogArticles, blogCategories } from './blogData.js';
+import { SERVICE_STAGES_MAP } from './serviceProcessStages.js';
 
 export const BASE_URL = 'https://www.velvorasolutions.com';
 export const ORG_ID = `${BASE_URL}/#organization`;
@@ -409,7 +410,20 @@ export function getSchemaGraphForPath(pathname, seo) {
 
       const nodes = [ORG_REF, WEBSITE_REF, serviceNode, webPageNode, breadcrumb];
 
-      if (Array.isArray(svc.process) && svc.process.length > 0) {
+      const stages = SERVICE_STAGES_MAP[svc.slug];
+      if (Array.isArray(stages) && stages.length > 0) {
+        nodes.push({
+          '@type': 'HowTo',
+          '@id': `${fullUrl}#process`,
+          name: `${svc.title} Production & Delivery Process`,
+          step: stages.map((st, idx) => ({
+            '@type': 'HowToStep',
+            position: idx + 1,
+            name: `${st.num}. ${st.title} (${st.tag})`,
+            text: st.summary,
+          })),
+        });
+      } else if (Array.isArray(svc.process) && svc.process.length > 0) {
         nodes.push({
           '@type': 'HowTo',
           '@id': `${fullUrl}#process`,
