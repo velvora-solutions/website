@@ -928,7 +928,6 @@ export function getSchemaGraphForPath(pathname, seo) {
     const breadcrumb = buildBreadcrumb(fullUrl, [
       { name: 'Home', url: `${BASE_URL}/` },
       { name: 'About Us' },
-      { name: 'Company Overview' },
     ]);
     return {
       '@context': 'https://schema.org',
