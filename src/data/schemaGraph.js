@@ -1028,32 +1028,13 @@ export function getSchemaGraphForPath(pathname, seo) {
   }
 
   // 13. Resource Pages (/resources/client-testimonials, /resources/news-events)
+  // Note: Per DOCX plan & Google Review policy, emit Review schema only after Velvora confirms testimonials are genuine & approved.
   if (cleanPath === '/resources/client-testimonials') {
     const breadcrumb = buildBreadcrumb(fullUrl, [
       { name: 'Home', url: `${BASE_URL}/` },
       { name: 'Insights', url: `${BASE_URL}/insights` },
       { name: 'Client Testimonials' },
     ]);
-    const reviews = (content['client-testimonials']?.items || []).map((item, idx) => ({
-      '@type': 'Review',
-      '@id': `${fullUrl}#review-${idx + 1}`,
-      author: {
-        '@type': 'Person',
-        name: item.author,
-        jobTitle: item.role,
-        worksFor: {
-          '@type': 'Organization',
-          name: item.company,
-        },
-      },
-      reviewBody: item.quote,
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: item.rating || 5,
-        bestRating: 5,
-      },
-      itemReviewed: ORG_REF,
-    }));
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1067,10 +1048,8 @@ export function getSchemaGraphForPath(pathname, seo) {
           description: seo.description,
           isPartOf: WEBSITE_REF,
           about: ORG_REF,
-          mainEntity: reviews.map((r) => ({ '@id': r['@id'] })),
           breadcrumb: { '@id': breadcrumb['@id'] },
         },
-        ...reviews,
         breadcrumb,
       ],
     };
@@ -1158,18 +1137,15 @@ export function getSchemaGraphForPath(pathname, seo) {
           },
         },
         {
-          '@type': 'LocalBusiness',
+          '@type': 'Organization',
           '@id': `${fullUrl}#office-chennai`,
           name: 'Velvora Solutions — Branch Office (Chennai)',
           parentOrganization: ORG_REF,
           email: company.email,
           telephone: '+91-9500834236',
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: 'Porur',
-            addressLocality: 'Chennai',
-            addressRegion: 'Tamil Nadu',
-            addressCountry: 'IN',
+          location: {
+            '@type': 'Place',
+            name: 'Porur, Chennai, Tamil Nadu, India',
           },
         },
         breadcrumb,
