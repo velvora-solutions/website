@@ -146,6 +146,7 @@ console.log(`Prerendering ${routeEntries.length} routes into dist/...`);
 
 let count = 0;
 for (const [route, seo] of routeEntries) {
+  if (route === '/404') continue;
   const html = renderHtmlForSeo(route, seo);
   if (route === '/') {
     fs.writeFileSync(templatePath, html, 'utf8');
