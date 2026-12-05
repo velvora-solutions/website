@@ -124,10 +124,6 @@ function buildVerifiedOrganizationNode() {
       '@id': `${BASE_URL}/about/our-team#iyshwariya-senthil`,
       name: 'Iyshwariya Senthil',
     },
-    numberOfEmployees: {
-      '@type': 'QuantitativeValue',
-      minValue: 30,
-    },
     email: company.email,
     telephone: '+91-9500834236',
     address: {
@@ -139,7 +135,6 @@ function buildVerifiedOrganizationNode() {
       addressCountry: 'IN',
     },
     areaServed: 'Worldwide',
-    priceRange: '$$',
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -260,7 +255,6 @@ const TEAM_CREDENTIALS_MAP = {
     knowsAbout: ['Search Engine Optimization', 'Global Brand Growth', 'Content Distribution'],
   },
   Hema: {
-    cred: 'Client Engagement & Strategic Partnerships',
     knowsAbout: ['Strategic Partnerships', 'Market Expansion', 'Client Relations'],
   },
 };
@@ -606,7 +600,7 @@ export function getSchemaGraphForPath(pathname, seo) {
             description: seo.description,
             url: fullUrl,
             provider: ORG_REF,
-            inLanguage: prog.id === 'digital-accessibility-training' ? ['en', 'ta'] : ['en'],
+            inLanguage: ['en'],
             educationalLevel: prog.level,
             teaches: prog.toolsLearned || [],
             hasCourseInstance: {
@@ -782,9 +776,22 @@ export function getSchemaGraphForPath(pathname, seo) {
           description: seo.description,
           publisher: ORG_REF,
           isPartOf: WEBSITE_REF,
+          mainEntity: { '@id': `${fullUrl}#list` },
           breadcrumb: { '@id': breadcrumb['@id'] },
           blogPost: blogArticles.map((b) => ({
             '@id': `${BASE_URL}/blog/${b.category}/${b.slug}#article`,
+          })),
+        },
+        {
+          '@type': 'ItemList',
+          '@id': `${fullUrl}#list`,
+          name: 'Velvora Solutions Blog Articles',
+          itemListElement: blogArticles.map((b, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: b.title,
+            url: `${BASE_URL}/blog/${b.category}/${b.slug}`,
+            item: { '@id': `${BASE_URL}/blog/${b.category}/${b.slug}#article` },
           })),
         },
         breadcrumb,
@@ -850,7 +857,8 @@ export function getSchemaGraphForPath(pathname, seo) {
     }
   }
 
-  // 11. Careers Hub (/careers) & 4 Active Job Postings (/careers/:id)
+  // 11. Careers Hub (/careers) & Career Role Pages (/careers/:id)
+  // Note: Active JobPosting markup is withheld until HR confirms open hiring status, exact day-level datePosted, validThrough, and baseSalary.
   if (cleanPath === '/careers') {
     const breadcrumb = buildBreadcrumb(fullUrl, [
       { name: 'Home', url: `${BASE_URL}/` },
@@ -875,13 +883,13 @@ export function getSchemaGraphForPath(pathname, seo) {
         {
           '@type': 'ItemList',
           '@id': `${fullUrl}#list`,
-          name: 'Open Roles at Velvora Solutions',
+          name: 'Career Roles at Velvora Solutions',
           itemListElement: careersJobs.map((j, idx) => ({
             '@type': 'ListItem',
             position: idx + 1,
             name: j.title,
             url: `${BASE_URL}/careers/${j.id}`,
-            item: { '@id': `${BASE_URL}/careers/${j.id}#job` },
+            item: { '@id': `${BASE_URL}/careers/${j.id}#webpage` },
           })),
         },
         breadcrumb,
@@ -898,43 +906,11 @@ export function getSchemaGraphForPath(pathname, seo) {
         { name: 'Careers', url: `${BASE_URL}/careers` },
         { name: job.title },
       ]);
-      const descHtml = [
-        `<p>${escapeHtmlText(job.fullOverview)}</p>`,
-        '<h3>Key Responsibilities</h3><ul>',
-        ...(job.responsibilities || []).map((r) => `<li>${escapeHtmlText(r)}</li>`),
-        '</ul><h3>Requirements</h3><ul>',
-        ...(job.requirements || []).map((r) => `<li>${escapeHtmlText(r)}</li>`),
-        '</ul>',
-      ].join('');
-      const datePosted = toIsoDate(job.postedDate);
-      const jobNode = {
-        '@type': 'JobPosting',
-        '@id': `${fullUrl}#job`,
-        title: job.title,
-        description: descHtml,
-        ...(datePosted ? { datePosted } : {}),
-        employmentType: 'FULL_TIME',
-        hiringOrganization: ORG_REF,
-        jobLocation: {
-          '@type': 'Place',
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'Cuddalore',
-            addressRegion: 'Tamil Nadu',
-            postalCode: '607002',
-            addressCountry: 'IN',
-          },
-        },
-        skills: (job.keyTags || []).join(', '),
-        directApply: true,
-        url: fullUrl,
-      };
       return {
         '@context': 'https://schema.org',
         '@graph': [
           ORG_REF,
           WEBSITE_REF,
-          jobNode,
           {
             '@type': 'WebPage',
             '@id': `${fullUrl}#webpage`,
@@ -942,7 +918,7 @@ export function getSchemaGraphForPath(pathname, seo) {
             name: seo.title,
             description: seo.description,
             isPartOf: WEBSITE_REF,
-            mainEntity: { '@id': `${fullUrl}#job` },
+            about: ORG_REF,
             breadcrumb: { '@id': breadcrumb['@id'] },
           },
           breadcrumb,
