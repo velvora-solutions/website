@@ -729,6 +729,7 @@ export function getSchemaGraphForPath(pathname, seo) {
       { name: 'Home', url: `${BASE_URL}/` },
       { name: 'Insights' },
     ]);
+    const featuredItems = content?.blog?.items || [];
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -742,7 +743,20 @@ export function getSchemaGraphForPath(pathname, seo) {
           description: seo.description,
           isPartOf: WEBSITE_REF,
           about: ORG_REF,
+          mainEntity: { '@id': `${fullUrl}#list` },
           breadcrumb: { '@id': breadcrumb['@id'] },
+        },
+        {
+          '@type': 'ItemList',
+          '@id': `${fullUrl}#list`,
+          name: 'Velvora Insights — Featured Articles & Resources',
+          itemListElement: featuredItems.map((item, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: item.title,
+            url: `${BASE_URL}${item.to}`,
+            item: { '@id': `${BASE_URL}${item.to}#article` },
+          })),
         },
         breadcrumb,
       ],
