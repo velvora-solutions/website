@@ -19,27 +19,20 @@ export default function Home() {
     // Ensure data-theme is cleared so the website strictly uses the new logo static brand palette
     document.documentElement.removeAttribute('data-theme');
 
-    // Lazily preload subsequent slides in background only after initial render is complete
+    // Lazily preload only the next hero slide in background after initial load settles
     const preloadTimer = setTimeout(() => {
-      const remainingSlides = transitionBannerContent.slice(1);
+      const nextSlide = transitionBannerContent[1];
+      if (!nextSlide?.image) return;
+      const preloadNext = () => {
+        const img = new Image();
+        img.src = nextSlide.image;
+      };
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(() => {
-          remainingSlides.forEach((slide) => {
-            if (slide.image) {
-              const img = new Image();
-              img.src = slide.image;
-            }
-          });
-        });
+        window.requestIdleCallback(preloadNext, { timeout: 2000 });
       } else {
-        remainingSlides.forEach((slide) => {
-          if (slide.image) {
-            const img = new Image();
-            img.src = slide.image;
-          }
-        });
+        preloadNext();
       }
-    }, 1200);
+    }, 3000);
 
     return () => clearTimeout(preloadTimer);
   }, []);

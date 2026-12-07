@@ -133,6 +133,14 @@ function renderHtmlForSeo(route, seo) {
     () => `<script id="velvora-schema-graph" type="application/ld+json">${schemaJson}</script>`
   );
 
+  // Preload above-the-fold LCP hero image only on the home route
+  if (route === '/') {
+    html = html.replace(
+      /<\/head>/,
+      () => `  <link rel="preload" as="image" href="/hero-epublishing.jpg" fetchpriority="high" />\n  </head>`
+    );
+  }
+
   // Semantic initial H1 & description shell inside #root for raw HTML crawlers
   // React 18 createRoot().render() replaces #root contents cleanly on mount.
   const initialShell = `<div id="root"><main style="background:#040711;color:#f8fafc;min-height:100vh;padding:4rem 1.5rem;font-family:Inter,sans-serif"><div style="max-width:960px;margin:0 auto"><h1>${escHtml(seo.h1)}</h1><p style="color:#94a3b8;font-size:1.125rem;line-height:1.6">${escHtml(seo.description)}</p></div></main></div>`;
