@@ -689,7 +689,7 @@ blogArticles.forEach((b) => {
   const route = getBlogPath(b);
   if (!ALL_ROUTES_SEO[route]) {
     const rawBlogTitle = b.metaTitle || b.title;
-    const blogTitle = /\|\s*Velvora(\s+Solutions)?$/i.test(rawBlogTitle)
+    const blogTitle = b.exactMetaTitle || /\|\s*Velvora(\s+Solutions)?$/i.test(rawBlogTitle)
       ? rawBlogTitle
       : `${rawBlogTitle} | Velvora Solutions`;
     ALL_ROUTES_SEO[route] = makeStandardSeo({

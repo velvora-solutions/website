@@ -66,8 +66,107 @@ function formatInlineContent(str) {
   });
 }
 
-export default function BlogPost() {
-  const { category, slug } = useParams();
+function renderProseBlock(block, bIdx) {
+  if (!block) return null;
+  switch (block.type) {
+    case 'paragraph':
+      return <p key={bIdx}>{formatInlineContent(block.text)}</p>;
+    case 'subheading':
+      return (
+        <h3 key={bIdx} className="blog-prose-h3">
+          {block.text}
+        </h3>
+      );
+    case 'bullets':
+      return (
+        <ul key={bIdx} className="blog-prose-list">
+          {block.items.map((item, i) => (
+            <li key={i}>{formatInlineContent(item)}</li>
+          ))}
+        </ul>
+      );
+    case 'numbered':
+      return (
+        <ol key={bIdx} className="blog-prose-numlist">
+          {block.items.map((item, i) => (
+            <li key={i}>{formatInlineContent(item)}</li>
+          ))}
+        </ol>
+      );
+    case 'table':
+      return (
+        <div
+          key={bIdx}
+          className="blog-table-wrap"
+          role="region"
+          aria-label={block.caption || 'Comparison table'}
+          tabIndex="0"
+        >
+          <table className="blog-prose-table">
+            {block.caption && <caption className="sr-only">{block.caption}</caption>}
+            <thead>
+              <tr>
+                {block.headers.map((h, hIdx) => (
+                  <th key={hIdx} scope="col">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rIdx) => (
+                <tr key={rIdx}>
+                  {row.map((cell, cIdx) =>
+                    cIdx === 0 ? (
+                      <th key={cIdx} scope="row">
+                        {formatInlineContent(cell)}
+                      </th>
+                    ) : (
+                      <td key={cIdx}>{formatInlineContent(cell)}</td>
+                    )
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'contact':
+      return (
+        <ul key={bIdx} className="blog-contact-list">
+          {block.items.map((item, cIdx) => (
+            <li key={cIdx}>
+              <strong>{item.label}:</strong>{' '}
+              {item.href ? (
+                <a
+                  href={item.href}
+                  target={item.href.startsWith('http') ? '_blank' : undefined}
+                  rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {item.value}
+                </a>
+              ) : (
+                <span>{item.value}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      );
+    case 'brand':
+      return (
+        <p key={bIdx} className="blog-brand-callout">
+          <strong>{block.text}</strong>
+        </p>
+      );
+    default:
+      return null;
+  }
+}
+
+export default function BlogPost({ directSlug }) {
+  const params = useParams();
+  const category = directSlug ? undefined : params.category;
+  const slug = directSlug || params.slug;
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -141,6 +240,10 @@ export default function BlogPost() {
     setTimeout(() => setCopied(false), 2400);
   };
 
+  if (article && category && article.directRoute) {
+    return <Navigate to={getBlogPath(article)} replace />;
+  }
+
   if (!article && fallbackArticle) {
     return <Navigate to={getBlogPath(fallbackArticle)} replace />;
   }
@@ -164,7 +267,10 @@ export default function BlogPost() {
     );
   }
 
-  const encodedUrl = encodeURIComponent(window.location.href);
+  const currentUrl = typeof window !== 'undefined'
+    ? window.location.href
+    : `https://www.velvorasolutions.com${getBlogPath(article)}`;
+  const encodedUrl = encodeURIComponent(currentUrl);
   const encodedTitle = encodeURIComponent(article.title);
 
   return (
@@ -348,6 +454,16 @@ export default function BlogPost() {
 
         {/* Foreground Content Container */}
         <div className="container" style={{ position: 'relative', zIndex: 4 }}>
+          <nav className="blog-breadcrumb" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <Link to="/blog">Blog</Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <Link to={`/blog?category=${article.category}`}>{article.categoryLabel}</Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page">{article.title}</span>
+          </nav>
+
           {/* Metadata Row */}
           <div className="blog-post-meta">
             <span className="blog-cat-badge">{article.categoryLabel}</span>
@@ -391,7 +507,7 @@ export default function BlogPost() {
         <div className="container blog-post-container">
           <div className="blog-post-layout">
             {/* Left Content Column */}
-            <main className="blog-main-content">
+            <div className="blog-main-content">
               {/* Executive Summary & Key Takeaways Card */}
               {article.keyTakeaways && article.keyTakeaways.length > 0 && (
                 <aside className="blog-takeaways-card" aria-label="Key Takeaways">
@@ -416,7 +532,7 @@ export default function BlogPost() {
                 <figure className="blog-post-figure">
                   <img
                     src={article.coverImage}
-                    alt={article.title}
+                    alt={article.coverAlt || article.title}
                     className="blog-post-cover"
                     loading="eager"
                   />
@@ -431,7 +547,13 @@ export default function BlogPost() {
                 {article.content.map((sec, idx) => (
                   <section key={idx} id={`blog-sec-${idx}`} className="blog-prose-section">
                     <h2 className="blog-prose-h2">{sec.heading}</h2>
-                    
+
+                    {Array.isArray(sec.blocks) && sec.blocks.length > 0 && (
+                      <div className="blog-prose-paragraphs">
+                        {sec.blocks.map((block, bIdx) => renderProseBlock(block, bIdx))}
+                      </div>
+                    )}
+
                     {sec.text && (
                       <div className="blog-prose-paragraphs">
                         {sec.text.split('\n\n').map((paragraph, pIdx) => {
@@ -467,6 +589,26 @@ export default function BlogPost() {
                     )}
                   </section>
                 ))}
+
+                {Array.isArray(article.faqs) && article.faqs.length > 0 && (
+                  <section
+                    id="blog-sec-faqs"
+                    className="blog-prose-section blog-faq-section"
+                    aria-labelledby="blog-faq-heading"
+                  >
+                    <h2 id="blog-faq-heading" className="blog-prose-h2">
+                      Frequently Asked Questions (FAQs)
+                    </h2>
+                    <div className="blog-faq-list">
+                      {article.faqs.map((faq, fIdx) => (
+                        <div key={fIdx} className="blog-faq-item">
+                          <h3 className="blog-faq-q">{faq.q}</h3>
+                          <p className="blog-faq-a">{faq.a}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
 
               {/* Contextual Service Connection Card */}
@@ -556,11 +698,11 @@ export default function BlogPost() {
                   <span>Return to All Articles</span>
                 </Link>
                 <Link to="/contact" className="btn btn--orange">
-                  <span>Consult an Accessibility Specialist</span>
+                  <span>{article.ctaLabel || 'Consult an Accessibility Specialist'}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
-            </main>
+            </div>
 
             {/* Right Sidebar (Evenly Distributed Content to Eliminate Empty Space) */}
             <aside className="blog-sidebar" aria-label="Article Sidebar">
@@ -591,6 +733,23 @@ export default function BlogPost() {
                         <span className="blog-toc-text">{sec.heading}</span>
                       </a>
                     ))}
+                    {Array.isArray(article.faqs) && article.faqs.length > 0 && (
+                      <a
+                        href="#blog-sec-faqs"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          const el = document.getElementById('blog-sec-faqs');
+                          if (el) {
+                            const y = el.getBoundingClientRect().top + window.pageYOffset - 96;
+                            window.scrollTo({ top: y, behavior: 'smooth' });
+                          }
+                        }}
+                        className="blog-toc-item"
+                      >
+                        <span className="blog-toc-num">{String(article.content.length + 1).padStart(2, '0')}</span>
+                        <span className="blog-toc-text">Frequently Asked Questions (FAQs)</span>
+                      </a>
+                    )}
                   </nav>
                 </div>
               )}

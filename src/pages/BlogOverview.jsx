@@ -287,7 +287,7 @@ export default function BlogOverview() {
 
                     <div className="blog-card-footer">
                       <Link to={getBlogPath(article)} className="blog-card-link">
-                        <span>Read Full Guide</span>
+                        <span>Read Full Article</span>
                         <ArrowRight size={15} aria-hidden="true" />
                       </Link>
                     </div>

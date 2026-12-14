@@ -1,3 +1,6 @@
+import { digitalAccessibilityArticle } from './articles/digitalAccessibilityArticle.js';
+import { aiAutomationArticle } from './articles/aiAutomationArticle.js';
+
 // Comprehensive, Industry-Specific Blog Articles for Velvora Solutions
 // Core Domains: ePublishing, Digital Accessibility (WCAG 2.2, PDF/UA, Section 508), 
 // Document Remediation, XML Workflows, AI Automation, and Enterprise Quality Assurance.
@@ -12,6 +15,8 @@ export const blogCategories = [
 ];
 
 export const blogArticles = [
+  digitalAccessibilityArticle,
+  aiAutomationArticle,
   // =========================================================================
   // CATEGORY 1: DIGITAL PUBLISHING & ePUBLISHING
   // =========================================================================
@@ -1027,6 +1032,7 @@ export function getBlogPath(articleOrSlug) {
     ? getArticleBySlug(articleOrSlug)
     : articleOrSlug;
   if (!art) return '/blog';
+  if (art.directRoute) return `/blog/${art.slug}`;
   return `/blog/${art.category}/${art.slug}`;
 }
 

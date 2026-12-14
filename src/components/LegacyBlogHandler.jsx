@@ -1,5 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { blogCategories, getArticleBySlug, getBlogPath } from '../data/blogData.js';
+import BlogPost from '../pages/BlogPost.jsx';
 import NotFound from '../pages/NotFound.jsx';
 
 export default function LegacyBlogHandler() {
@@ -9,6 +10,9 @@ export default function LegacyBlogHandler() {
   }
   const article = getArticleBySlug(slug);
   if (article) {
+    if (article.directRoute) {
+      return <BlogPost directSlug={article.slug} />;
+    }
     return <Navigate to={getBlogPath(article)} replace />;
   }
   return <NotFound />;

@@ -8,7 +8,7 @@ import {
 import { trainingPrograms, trainingFaqs } from './trainingData.js';
 import { careersJobs } from './careersData.js';
 import { caseStudies } from './caseStudiesData.js';
-import { blogArticles, blogCategories } from './blogData.js';
+import { blogArticles, blogCategories, getBlogPath } from './blogData.js';
 import { SERVICE_STAGES_MAP } from './serviceProcessStages.js';
 
 export const BASE_URL = 'https://www.velvorasolutions.com';
@@ -757,7 +757,7 @@ export function getSchemaGraphForPath(pathname, seo) {
     };
   }
 
-  // 10. Blog Hub (/blog) & All 21 Blog Posts (/blog/:category/:slug)
+  // 10. Blog Hub (/blog) & All Blog Posts (/blog/:slug and /blog/:category/:slug)
   if (cleanPath === '/blog') {
     const breadcrumb = buildBreadcrumb(fullUrl, [
       { name: 'Home', url: `${BASE_URL}/` },
@@ -779,7 +779,7 @@ export function getSchemaGraphForPath(pathname, seo) {
           mainEntity: { '@id': `${fullUrl}#list` },
           breadcrumb: { '@id': breadcrumb['@id'] },
           blogPost: blogArticles.map((b) => ({
-            '@id': `${BASE_URL}/blog/${b.category}/${b.slug}#article`,
+            '@id': `${BASE_URL}${getBlogPath(b)}#article`,
           })),
         },
         {
@@ -790,8 +790,8 @@ export function getSchemaGraphForPath(pathname, seo) {
             '@type': 'ListItem',
             position: idx + 1,
             name: b.title,
-            url: `${BASE_URL}/blog/${b.category}/${b.slug}`,
-            item: { '@id': `${BASE_URL}/blog/${b.category}/${b.slug}#article` },
+            url: `${BASE_URL}${getBlogPath(b)}`,
+            item: { '@id': `${BASE_URL}${getBlogPath(b)}#article` },
           })),
         },
         breadcrumb,
@@ -801,8 +801,10 @@ export function getSchemaGraphForPath(pathname, seo) {
 
   if (cleanPath.startsWith('/blog/')) {
     const parts = cleanPath.replace('/blog/', '').split('/');
-    const [cat, slug] = parts;
-    const art = blogArticles.find((b) => b.category === cat && b.slug === slug);
+    const art =
+      parts.length === 1
+        ? blogArticles.find((b) => b.directRoute && b.slug === parts[0])
+        : blogArticles.find((b) => !b.directRoute && b.category === parts[0] && b.slug === parts[1]);
     if (art) {
       const catLabel =
         blogCategories.find((c) => c.id === art.category)?.label || art.categoryLabel;

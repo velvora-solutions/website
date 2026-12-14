@@ -131,6 +131,14 @@ export default function App() {
             <Route path="/resources/case-studies/:slug" element={<CaseStudyDetailPage />} />
             <Route path="/resources/client-testimonials" element={<ResourcePage type="client-testimonials" />} />
             <Route path="/blog" element={<BlogOverview />} />
+            <Route
+              path="/blog/evolution-of-digital-accessibility"
+              element={<BlogPost directSlug="evolution-of-digital-accessibility" />}
+            />
+            <Route
+              path="/blog/evolution-of-ai-automation"
+              element={<BlogPost directSlug="evolution-of-ai-automation" />}
+            />
             <Route path="/blog/:category/:slug" element={<BlogPost />} />
             <Route path="/blog/:slug" element={<LegacyBlogHandler />} />
             <Route path="/contact" element={<Contact />} />
